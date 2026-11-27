@@ -7232,9 +7232,9 @@ html.is-animating .mil-menu-frame {
 
 .wm-centre-feature {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(28px, 5vw, 96px);
-  align-items: end;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(32px, 5vw, 96px);
+  align-items: center;
   padding-bottom: clamp(40px, 4.4vw, 60px);
   color: inherit;
   text-decoration: none;
@@ -7256,12 +7256,12 @@ html.is-animating .mil-menu-frame {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 22px;
+  gap: 18px;
 }
 
 .wm-centre-mark {
   display: block;
-  width: clamp(150px, 14vw, 206px);
+  width: clamp(190px, 18vw, 264px);
   height: auto;
 }
 
@@ -7269,7 +7269,7 @@ html.is-animating .mil-menu-frame {
   margin: 0;
   max-width: 16ch;
   font-family: inherit;
-  font-size: clamp(28px, 3vw, 44px);
+  font-size: clamp(22px, 2.2vw, 32px);
   font-weight: 500;
   line-height: 1.08;
   letter-spacing: -0.02em;
@@ -7285,12 +7285,21 @@ html.is-animating .mil-menu-frame {
 }
 
 .wm-centre-details p {
-  max-width: 46ch;
+  max-width: 50ch;
   margin: 0;
   color: var(--wmc-copy);
   font-size: 16px;
   font-weight: 300;
   line-height: 1.7;
+  text-align: justify;
+  text-justify: inter-word;
+  -webkit-hyphens: manual;
+  hyphens: manual;
+  text-wrap: pretty;
+}
+
+.wm-centre-details .wm-nowrap {
+  white-space: nowrap;
 }
 
 /* CTA mirrors the site's .mil-button: teal pill + white arrow disc */
@@ -7480,6 +7489,13 @@ html.is-animating .mil-menu-frame {
 
   .wm-centre-details p {
     font-size: 15px;
+  }
+}
+
+/* Phone columns are too narrow to justify without visible rivers */
+@media (max-width: 575px) {
+  .wm-centre-details p {
+    text-align: left;
   }
 
   .wm-centre-action {
@@ -8125,4 +8141,16 @@ textarea::placeholder {
   .wm-matrix-section .mil-services-grid {
     background-color: rgba(2, 8, 23, 0.4);
   }
+}
+
+/* Trademark mark on product names */
+.wm-tm {
+  position: relative;
+  top: -0.78em;
+  margin-left: 0.08em;
+  font-size: 0.5em;
+  font-weight: 500;
+  line-height: 0;
+  letter-spacing: 0;
+  vertical-align: baseline;
 }
