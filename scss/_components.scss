@@ -181,9 +181,23 @@ frame
     }
 }
 
+.mil-frame-top :is(.mil-logo, .mil-logo-contact) {
+  display: block;
+  width: clamp(84px, 8vw, 120px);
+  flex: none;
+}
+
+.mil-frame-top :is(.mil-logo, .mil-logo-contact) img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .mil-frame {
     padding: 50px 60px 60px 60px;
     position: fixed;
+  top: 0;
+  left: 0;
     z-index: 2;
     pointer-events: none;
     display: flex;
@@ -2624,3 +2638,381 @@ html.is-animating {
         transition-delay: .3s;
     }
 }
+/* White Matrix AI Innovation Center (WMAIIC Theme + Integrated Partner Strip) */
+.wm-centre {
+  --wmaiic-bg: #0c0f17;
+  --wmaiic-cobalt: #1558c9;
+  --wmaiic-cobalt-soft: #90b5f3;
+  --wmaiic-copy: #b4bfd2;
+  --wmaiic-display: "Michroma", "Outfit", sans-serif;
+  --wmaiic-sans: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+  position: relative;
+  padding-block: clamp(44px, 5vw, 72px) 0;
+  background: #ffffff;
+  font-family: var(--wmaiic-sans);
+}
+
+@media (min-width: 1200px) {
+  .wm-centre > .container {
+    max-width: min(1240px, calc(100% - 160px));
+  }
+}
+
+.wm-centre-unit {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(14, 23, 38, 0.1);
+  background: #ffffff;
+  box-shadow: 0 20px 44px -32px rgba(2, 8, 23, 0.28);
+}
+
+.wm-centre-bar {
+  position: relative;
+  background: var(--wmaiic-bg);
+  color: #ffffff;
+  border-bottom: 1px solid rgba(21, 88, 201, 0.45);
+}
+
+.wm-centre-bar ::selection {
+  background: rgba(21, 88, 201, 0.48);
+  color: #ffffff;
+}
+
+.wm-centre-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(24px, 5vw, 72px);
+  align-items: center;
+  padding: clamp(32px, 4vw, 52px) clamp(24px, 4vw, 52px);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.wm-centre-feature:focus-visible {
+  outline: 2px solid var(--wmaiic-cobalt-soft);
+  outline-offset: -4px;
+  border-radius: 12px 12px 0 0;
+}
+
+.wm-centre-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.wm-centre-mark {
+  display: block;
+  width: min(100%, clamp(142px, 13.5vw, 188px));
+  height: auto;
+}
+
+.wm-centre-feature h2 {
+  margin: 0;
+  font-family: var(--wmaiic-display);
+  font-size: clamp(16px, 1.4vw, 21px);
+  font-weight: 400;
+  line-height: 1.38;
+  letter-spacing: 0.01em;
+  color: #f8fafc;
+  text-wrap: balance;
+}
+
+.wm-centre-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+.wm-centre-details p {
+  max-width: 50ch;
+  margin: 0;
+  color: var(--wmaiic-copy);
+  font-family: var(--wmaiic-sans);
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+.wm-centre-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  padding: 0 20px;
+  border: 1px solid rgba(144, 181, 243, 0.45);
+  border-radius: 999px;
+  background: rgba(21, 88, 201, 0.1);
+  color: #ffffff;
+  font-family: var(--wmaiic-display);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(3, 4, 7, 0.32);
+  transition: background-color 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 280ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wm-centre-action-arrow {
+  width: 14px;
+  height: 14px;
+  color: var(--wmaiic-cobalt-soft);
+  flex-shrink: 0;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), color 240ms ease;
+}
+
+.wm-centre-feature:hover .wm-centre-action,
+.wm-centre-feature:focus-visible .wm-centre-action {
+  background: var(--wmaiic-cobalt);
+  border-color: var(--wmaiic-cobalt);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.wm-centre-feature:hover .wm-centre-action-arrow,
+.wm-centre-feature:focus-visible .wm-centre-action-arrow {
+  color: #ffffff;
+  transform: translateX(3px);
+}
+
+.wm-centre-feature:active .wm-centre-action {
+  transform: translateY(1px);
+}
+
+/* Integrated Compact WMAIIC Partners & Ecosystem Slidebar */
+.wm-centre-partners {
+  background: #ffffff;
+}
+
+.wm-centre-partners-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 15px clamp(20px, 3vw, 36px);
+}
+
+.wm-pls-label {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding-right: 26px;
+  border-right: 1px solid rgba(3, 4, 7, 0.12);
+  font-family: var(--wmaiic-sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #526075;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.wm-pls-window {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+}
+
+@keyframes wm-pls-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100% / 3));
+  }
+}
+
+.wm-pls-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: wm-pls-scroll 28s linear infinite;
+  will-change: transform;
+}
+
+.wm-pls-window:hover .wm-pls-track {
+  animation-play-state: paused;
+}
+
+.wm-pls-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 32px;
+  border-right: 1px solid rgba(3, 4, 7, 0.07);
+  min-width: 148px;
+  height: 44px;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.wm-pls-img {
+  max-height: 32px;
+  max-width: 118px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  opacity: 0.9;
+  transition: opacity 200ms ease;
+  user-select: none;
+  pointer-events: none;
+  display: block;
+}
+
+.wm-pls-img--nvidia {
+  max-height: 34px;
+  max-width: 98px;
+}
+
+.wm-pls-img--e2e {
+  max-height: 36px;
+  max-width: 98px;
+}
+
+.wm-pls-img--cce {
+  max-height: 35px;
+  max-width: 98px;
+}
+
+.wm-pls-img--ksum {
+  max-height: 32px;
+  max-width: 122px;
+}
+
+.wm-pls-img--whitematrix {
+  max-height: 32px;
+  max-width: 122px;
+}
+
+.wm-pls-item:hover .wm-pls-img {
+  opacity: 1;
+}
+
+@media (max-width: 820px) {
+  .wm-centre-feature {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .wm-centre-partners-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-block: 14px 12px;
+  }
+
+  .wm-pls-label {
+    justify-content: center;
+    min-height: 0;
+    padding-right: 0;
+    border-right: 0;
+    text-align: center;
+    font-size: 9.5px;
+  }
+}
+
+@media (max-width: 540px) {
+  .wm-pls-item {
+    padding: 0 22px;
+    min-width: 118px;
+    height: 38px;
+  }
+
+  .wm-pls-img {
+    max-height: 28px;
+    max-width: 94px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wm-centre-action,
+  .wm-centre-action-arrow,
+  .wm-pls-img {
+    transition-duration: 0.01ms;
+  }
+
+  .wm-pls-window {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .wm-pls-track {
+    animation: none;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 0;
+  }
+
+  .wm-pls-item--dup {
+    display: none;
+  }
+
+  .wm-pls-item:nth-child(5) {
+    border-right: 0;
+  }
+}
+
+.mil-content {
+  isolation: isolate;
+}
+
+@media (min-width: 1201px) {
+  .mil-frame .mil-frame-top :is(.mil-logo, .mil-logo-contact, .mil-menu-btn) {
+    filter: drop-shadow(0 0 1px #01091c) drop-shadow(0 1px 2px rgb(1 9 28 / 80%));
+  }
+}
+
+.mil-menu-frame:not(.mil-active) .mil-frame-top {
+  visibility: hidden;
+}
+
+.mil-main-menu ul li a.wm-centre-menu-link {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  color: #69dfdb;
+}
+.wm-centre-menu-link small {
+  color: #c4d8dc;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.wm-centre-menu-link [aria-hidden] {
+  font-size: 0.65em;
+}
+.wm-centre-menu-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+}
+@media (max-height: 830px) {
+  .mil-main-menu > ul > li {
+    margin-bottom: clamp(12px, 2vh, 20px);
+  }
+  .mil-main-menu {
+    overflow-y: auto;
+    align-items: safe center;
+    padding-block: 96px 24px;
+  }
+}
+.wm-policy {
+  padding-block: clamp(140px, 14vw, 200px) 80px;
+  color: #26394b;
+}
+.wm-policy article, .wm-policy nav {
+  max-width: 72ch;
+  margin-inline: auto;
+}
+.wm-policy h1 { font-size: clamp(38px, 5vw, 68px); }
+.wm-policy h2 { font-size: clamp(24px, 3vw, 32px); }
+.wm-policy section { margin-top: 36px; }
+.wm-policy p { margin-top: 12px; line-height: 1.7; }
+.wm-policy .wm-policy-date { color: #546572; font-size: 14px; }
+.wm-policy nav { margin-top: 40px; }
+.wm-policy a { color: #106c70; text-decoration: underline; overflow-wrap: anywhere; }

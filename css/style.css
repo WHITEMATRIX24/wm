@@ -49,7 +49,7 @@ p.s. I am available for Freelance hire (UI design, web development). email: mill
 
 
 --------------------------------------------*/
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100;200;300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Michroma&family=Outfit:wght@100;200;300;400;500;600;700;800;900&display=swap");
 @import url(https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.0/css/all.min.css);
 
 /* -------------------------------------------
@@ -1525,25 +1525,23 @@ frame
 
 ------------------------------------------- */
 
-/* --------white logo-------- */
-.mil-logo img,
-.mil-logo-contact img {
-  max-width: 11%;
-  height: auto;
+.mil-frame-top :is(.mil-logo, .mil-logo-contact) {
+  display: block;
+  width: clamp(84px, 8vw, 120px);
+  flex: none;
 }
 
-@media screen and (max-width: 992px) {
-
-  .mil-logo img,
-  .mil-logo-contact img {
-    min-width: 55px;
-    max-width: 60px;
-  }
+.mil-frame-top :is(.mil-logo, .mil-logo-contact) img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .mil-frame {
   padding: 50px 60px 60px 60px;
   position: fixed;
+  top: 0;
+  left: 0;
   z-index: 2;
   pointer-events: none;
   display: -webkit-box;
@@ -1648,18 +1646,6 @@ frame
 .mil-frame-top .mil-logo {
   pointer-events: all;
   color: white;
-}
-
-/* ---coloured logo----- */
-.mil-logo-contact img {
-  max-width: 11%;
-  height: auto;
-}
-
-@media screen and (max-width: 992px) {
-  .mil-logo-contact img {
-    max-width: 80%;
-  }
 }
 
 /* .mil-logo {
@@ -5198,6 +5184,11 @@ html.is-animating .mil-curtain {
 
 html.is-animating .mil-main-transition {
   margin-top: 0.1px;
+  opacity: 0;
+}
+
+.mil-main-transition {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html.is-animating .mil-main-transition .mil-animation-frame {
@@ -5528,46 +5519,140 @@ html.is-animating .mil-menu-frame {
 
 /* ********************************** */
 
+/* Transforming businesses — Flush 4-panel showcase blended into the white canvas */
 .business_wrapper {
-  padding: 3rem 2rem;
+  padding-block: clamp(68px, 6.5vw, 100px) clamp(44px, 4.5vw, 68px);
+  background: #ffffff;
+}
+
+@media (min-width: 1200px) {
+  .business_wrapper > .container {
+    max-width: min(1240px, calc(100% - 160px));
+  }
 }
 
 .business_container {
   display: flex;
   flex-direction: column;
-  gap: 3rem;
+  gap: clamp(26px, 2.8vw, 38px);
 }
 
 .business_section_head {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 20px;
+}
+
+.business_section_head h2 {
+  margin: 0;
+  color: #0e1726;
+  letter-spacing: -0.03em;
 }
 
 .business_section_head_button_container {
-  display: flex;
+  display: none;
+  align-items: center;
+  gap: 10px;
 }
 
-#business_scroll_left,
-#business_scroll_right {
-  outline: none;
-  border: none;
+.business_scroll_btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(14, 23, 38, 0.16);
+  border-radius: 50%;
+  background: #ffffff;
+  color: #0e1726;
+  cursor: pointer;
+  transition: background-color 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 280ms ease, color 280ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.business_scroll_btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.business_scroll_btn:hover {
+  background: #0e1726;
+  border-color: #0e1726;
+  color: #ffffff;
+}
+
+.business_scroll_btn:active {
+  transform: scale(0.96);
+}
+
+.business_scroll_btn:focus-visible {
+  outline: 2px solid #147d80;
+  outline-offset: 3px;
 }
 
 .business_section_body {
-  display: flex;
-  gap: 2rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
   width: 100%;
-  overflow-x: scroll;
+  border-radius: 14px 14px 0 0;
+  overflow: hidden;
+  background: #ffffff;
 }
 
 .business_section_card {
   position: relative;
-  min-width: 22rem;
-  width: 22rem;
-  height: 32rem;
-  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  height: 500px;
+  border-radius: 0;
   overflow: hidden;
+  border-right: 1px solid rgba(14, 23, 38, 0.08);
+  background: #ffffff;
+  text-decoration: none;
+  color: #0e1726;
+  transition: background-color 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.business_section_card:last-child {
+  border-right: 0;
+}
+
+/* Soft top accent hairline that glides in smoothly on hover */
+.business_section_card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 25;
+  background: #1c9a9c;
+  opacity: 0;
+  transform: scaleX(0.35);
+  transform-origin: center;
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+/* Pure composited soft veil used to gently calm neighboring panels on hover */
+.business_section_card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background: rgba(255, 255, 255, 0.34);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.business_section_card:focus-visible {
+  outline: 2px solid #147d80;
+  outline-offset: -2px;
+  z-index: 30;
 }
 
 .business_section_card img {
@@ -5575,65 +5660,182 @@ html.is-animating .mil-menu-frame {
   top: 0;
   left: 0;
   width: 100%;
-  height: 100%;
-  transition: transform 2s;
-  transform: scale(1);
+  height: 68%;
   object-fit: cover;
+  object-position: center 20%;
+  transform: scale(1) translate3d(0, 0, 0);
+  will-change: transform;
+  transition: transform 850ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.business_section_card:hover img {
-  transform: scale(1.2);
-}
-
-.business_section_card_title_container {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  z-index: 20;
-  padding: 1rem 2rem;
-  width: 100%;
-}
-
-.business_section_card_title_container h6 {
-  font-size: 1rem;
-  color: white;
-  font-weight: 300;
-  overflow-wrap: break-word;
-}
-
-.business_section_card_name {
-  font-weight: bold;
-  font-size: 1.2rem;
-}
-
-.business_section_card_title_container button {
-  outline: none;
-  border: none;
-  background-color: transparent;
-  color: white;
-  font-weight: bold;
-  letter-spacing: 3px;
-  padding-bottom: 8px;
-}
-
-.business_section_card:hover .business_section_card_title_container button {
-  border-bottom: 2px solid #007bff;
-}
-
+/* Smooth multi-stop dissolve melting the photo seamlessly into #ffffff */
 .business_section_card_overly {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   z-index: 10;
-  background: rgba(0, 0, 0, 0.6);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0) 34%,
+    rgba(255, 255, 255, 0.22) 45%,
+    rgba(255, 255, 255, 0.68) 55%,
+    rgba(255, 255, 255, 0.94) 63%,
+    #ffffff 69%,
+    #ffffff 100%
+  );
   pointer-events: none;
 }
 
-@media (min-width: 1200px) {
-  .business_wrapper {
-    padding: 5rem 11rem;
+.business_section_card_title_container {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px 22px;
+  width: 100%;
+  transform: translate3d(0, 0, 0);
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.business_section_card_name {
+  margin: 0 0 10px;
+  color: #0e1726;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  transition: color 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.business_section_card_desc {
+  margin: 0;
+  min-height: calc(1.58em * 4);
+  color: #475569;
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.58;
+  overflow-wrap: break-word;
+}
+
+.business_section_card_meta {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(14, 23, 38, 0.09);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: border-color 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.business_section_card_tag {
+  color: #5b6b7f;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.business_section_card_cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #0e1726;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  transition: color 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.business_section_card_cta svg {
+  width: 13px;
+  height: 13px;
+  color: #147d80;
+  transform: translate3d(0, 0, 0);
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1), color 400ms ease;
+}
+
+@media (hover: hover) {
+  .business_section_body:hover .business_section_card:not(:hover)::after {
+    opacity: 1;
+  }
+
+  .business_section_card:hover::before {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  .business_section_card:hover img {
+    transform: scale(1.045) translate3d(0, 0, 0);
+  }
+
+  .business_section_card:hover .business_section_card_title_container {
+    transform: translate3d(0, -5px, 0);
+  }
+
+  .business_section_card:hover .business_section_card_name {
+    color: #091322;
+  }
+
+  .business_section_card:hover .business_section_card_meta {
+    border-top-color: rgba(20, 125, 128, 0.28);
+  }
+
+  .business_section_card:hover .business_section_card_cta {
+    color: #147d80;
+  }
+
+  .business_section_card:hover .business_section_card_cta svg {
+    transform: translate3d(4px, 0, 0);
+  }
+}
+
+@media (max-width: 1199px) {
+  .business_section_head_button_container {
+    display: flex;
+  }
+
+  .business_section_body {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .business_section_body::-webkit-scrollbar {
+    display: none;
+  }
+
+  .business_section_card {
+    flex: 0 0 clamp(276px, 38vw, 320px);
+    height: 468px;
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 600px) {
+  .business_section_card {
+    flex: 0 0 82vw;
+    max-width: 316px;
+    height: 448px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .business_section_card,
+  .business_section_card::before,
+  .business_section_card::after,
+  .business_section_card img,
+  .business_section_card_title_container,
+  .business_section_card_name,
+  .business_section_card_meta,
+  .business_section_card_cta,
+  .business_section_card_cta svg,
+  .business_scroll_btn {
+    transition-duration: 0.01ms;
   }
 }
 
@@ -6791,7 +6993,7 @@ html.is-animating .mil-menu-frame {
 .wm-story-step p {
   max-width: 250px;
   margin: 0;
-  color: #68797e;
+  color: #56666b;
   font-size: 14px;
   line-height: 1.65;
 }
@@ -6977,4 +7179,950 @@ html.is-animating .mil-menu-frame {
   width: 300px;
   -webkit-transform: rotate(-90deg) translateX(130px) translateY(-130px);
   transform: rotate(-90deg) translateX(130px) translateY(-130px);
+}
+
+/* White Matrix AI Innovation Center — flush hero continuation + partner strip */
+.wm-centre {
+  --wmc-bg: #020817;
+  --wmc-teal: #2bb3b3;
+  --wmc-teal-soft: #69dfdb;
+  --wmc-ink: #f4f7fa;
+  --wmc-copy: rgba(226, 236, 244, 0.64);
+  --wmc-line: rgba(255, 255, 255, 0.08);
+  --wmc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(56px, 6vw, 92px) clamp(20px, 2.4vw, 32px);
+  background-color: var(--wmc-bg);
+  background-image:
+    radial-gradient(ellipse 55% 85% at 84% 72%, rgba(10, 96, 111, 0.17), transparent 66%),
+    radial-gradient(ellipse 40% 90% at 6% 100%, rgba(20, 76, 119, 0.12), transparent 70%),
+    linear-gradient(180deg, #020917 0%, var(--wmc-bg) 100%);
+  color: var(--wmc-ink);
+  font-family: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.wm-centre ::selection {
+  background: rgba(43, 179, 179, 0.42);
+  color: #ffffff;
+}
+
+.wm-centre-unit {
+  position: relative;
+}
+
+/* Hairline seam: teal glow in the middle fading to the container edges */
+.wm-centre-bar {
+  position: relative;
+  padding-top: clamp(40px, 4.4vw, 64px);
+}
+
+.wm-centre-bar::before,
+.wm-centre-partners::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--wmc-line) 12%, var(--wmc-line) 88%, transparent);
+  transform-origin: left center;  transform: scaleX(var(--wmc-seam, 1));
+}
+
+.wm-centre-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 96px);
+  align-items: end;
+  padding-bottom: clamp(40px, 4.4vw, 60px);
+  color: inherit;
+  text-decoration: none;
+}
+
+.wm-centre-feature:hover,
+.wm-centre-feature:focus {
+  color: inherit;
+  text-decoration: none;
+}
+
+.wm-centre-feature:focus-visible {
+  outline: 2px solid var(--wmc-teal-soft);
+  outline-offset: 10px;
+  border-radius: 6px;
+}
+
+.wm-centre-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+.wm-centre-mark {
+  display: block;
+  width: clamp(150px, 14vw, 206px);
+  height: auto;
+}
+
+.wm-centre-feature h2 {
+  margin: 0;
+  max-width: 16ch;
+  font-family: inherit;
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--wmc-ink);
+  text-wrap: balance;
+}
+
+.wm-centre-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.wm-centre-details p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--wmc-copy);
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.7;
+}
+
+/* CTA mirrors the site's .mil-button: teal pill + white arrow disc */
+.wm-centre-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  height: 56px;
+  padding: 0 6px 0 28px;
+  border-radius: 999px;
+  background: var(--wmc-teal);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 0 0 0 rgba(43, 179, 179, 0);
+  transition: transform 420ms var(--wmc-ease), box-shadow 420ms var(--wmc-ease), background-color 300ms ease;
+}
+
+.wm-centre-action-arrow {
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+  padding: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #020817;
+  flex-shrink: 0;
+  transition: transform 520ms var(--wmc-ease);
+}
+
+@media (hover: hover) {
+  .wm-centre-feature:hover .wm-centre-action {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 36px -12px rgba(43, 179, 179, 0.55);
+  }
+
+  .wm-centre-feature:hover .wm-centre-action-arrow {
+    transform: rotate(-45deg);
+  }
+}
+
+.wm-centre-feature:focus-visible .wm-centre-action-arrow {
+  transform: rotate(-45deg);
+}
+
+.wm-centre-feature:active .wm-centre-action {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Fixed frame over the dark band */
+.mil-frame .mil-back-to-top .mil-link span,
+.mil-frame .mil-back-to-top .mil-link .mil-arrow {
+  transition: color 360ms ease, background-color 360ms ease;
+}
+
+.mil-frame.wm-frame-on-dark .mil-back-to-top .mil-link span {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.mil-frame.wm-frame-on-dark .mil-back-to-top .mil-link .mil-arrow {
+  background-color: var(--wmc-teal, #2bb3b3);
+}
+
+/* Partner strip — same dark band, monochrome logos */
+.wm-centre-partners {
+  position: relative;
+}
+
+.wm-centre-partners-inner {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 44px);
+  padding-top: clamp(20px, 2.2vw, 28px);
+}
+
+.wm-pls-label {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.wm-pls-window {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+
+@keyframes wm-pls-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(calc(-100% / 3), 0, 0); }
+}
+
+.wm-pls-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: wm-pls-scroll 36s linear infinite;
+  will-change: transform;
+}
+
+.wm-pls-window:hover .wm-pls-track {
+  animation-play-state: paused;
+}
+
+.wm-pls-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 64px;
+  margin: 0;
+  padding: 0 clamp(28px, 3.2vw, 48px);
+}
+
+.wm-pls-img {
+  display: block;
+  width: auto;
+  height: 36px;
+  max-width: 150px;
+  object-fit: contain;
+  opacity: 0.55;
+  /* Most marks are solid shapes on transparency: flatten to white */
+  filter: brightness(0) invert(1);
+  transition: opacity 360ms var(--wmc-ease), transform 360ms var(--wmc-ease);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* E2E and NVIDIA carry inner white fills: invert + screen keeps their linework */
+.wm-pls-img--e2e,
+.wm-pls-img--nvidia {
+  filter: grayscale(1) invert(1);
+  mix-blend-mode: screen;
+}
+
+.wm-pls-img--e2e { height: 46px; }
+.wm-pls-img--nvidia { height: 40px; }
+.wm-pls-img--cce { height: 46px; }
+.wm-pls-img--ksum { height: 40px; }
+.wm-pls-img--whitematrix { height: 34px; }
+
+.wm-pls-item:hover .wm-pls-img {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 991px) {
+  .wm-centre-feature {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 24px;
+  }
+
+  .wm-centre-feature h2 {
+    max-width: 20ch;
+  }
+}
+
+@media (max-width: 767px) {
+  .wm-centre-partners-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .wm-pls-label {
+    font-size: 11px;
+  }
+
+  .wm-pls-item {
+    height: 50px;
+    padding: 0 22px;
+  }
+
+  .wm-pls-img { transform: scale(0.86); }
+  .wm-pls-item:hover .wm-pls-img { transform: scale(0.86); }
+
+  .wm-centre-details p {
+    font-size: 15px;
+  }
+
+  .wm-centre-action {
+    height: 52px;
+    padding-left: 24px;
+  }
+
+  .wm-centre-action-arrow {
+    padding: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wm-centre-action,
+  .wm-centre-action-arrow,
+  .wm-pls-img {
+    transition-duration: 0.01ms;
+  }
+
+  .wm-pls-window {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .wm-pls-track {
+    animation: none;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .wm-pls-item--dup {
+    display: none;
+  }
+}
+
+.mil-content {
+  isolation: isolate;
+}
+
+@media (min-width: 1201px) {
+  .mil-frame .mil-frame-top :is(.mil-logo, .mil-logo-contact, .mil-menu-btn) {
+    filter: drop-shadow(0 0 1px #01091c) drop-shadow(0 1px 2px rgb(1 9 28 / 80%));
+  }
+}
+
+.mil-menu-frame:not(.mil-active) .mil-frame-top {
+  visibility: hidden;
+}
+
+.mil-main-menu ul li a.wm-centre-menu-link {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  color: #69dfdb;
+}
+.wm-centre-menu-link small {
+  color: #c4d8dc;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.wm-centre-menu-link [aria-hidden] {
+  font-size: 0.65em;
+}
+.wm-centre-menu-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+}
+@media (max-height: 830px) {
+  .mil-main-menu > ul > li {
+    margin-bottom: clamp(12px, 2vh, 20px);
+  }
+  .mil-main-menu {
+    overflow-y: auto;
+    align-items: safe center;
+    padding-block: 96px 24px;
+  }
+}
+
+.wm-policy {
+  padding-block: clamp(140px, 14vw, 200px) 80px;
+  color: #26394b;
+}
+.wm-policy article, .wm-policy nav {
+  max-width: 72ch;
+  margin-inline: auto;
+}
+.wm-policy h1 { font-size: clamp(38px, 5vw, 68px); }
+.wm-policy h2 { font-size: clamp(24px, 3vw, 32px); }
+.wm-policy section { margin-top: 36px; }
+.wm-policy p { margin-top: 12px; line-height: 1.7; }
+.wm-policy .wm-policy-date { color: #546572; font-size: 14px; }
+.wm-policy nav { margin-top: 40px; }
+.wm-policy a { color: #106c70; text-decoration: underline; overflow-wrap: anywhere; }
+
+/* =====================================================================
+   Site-wide polish layer
+   Refines the incumbent White Matrix world (navy + teal, Outfit) on
+   every page. Loaded last so it settles the shared components.
+   ===================================================================== */
+:root {
+  --wm-ink: #01091c;
+  --wm-navy: #020817;
+  --wm-teal: #2bb3b3;
+  --wm-teal-deep: #147d80;
+  --wm-teal-soft: #69dfdb;
+  --wm-line: rgba(1, 9, 28, 0.1);
+  --wm-radius: 14px;
+  --wm-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --wm-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Base: explicit canvas, crisp type, themed browser surfaces */
+html {
+  background-color: #ffffff;
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: #ffffff;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3,
+.mil-h1, .mil-h2, .mil-h3 {
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+h4, h5, h6 {
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background-color: rgba(43, 179, 179, 0.32);
+}
+
+input, textarea, select {
+  caret-color: var(--wm-teal);
+}
+
+a {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--wm-teal);
+  outline-offset: 3px;
+}
+
+/* Readable secondary text: the inherited body grey and the dark-section
+   muted tone both sat well under 4.5:1. */
+html,
+body {
+  color: rgba(1, 9, 28, 0.66);
+}
+
+.mil-light-soft {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.business_section_card_tag {
+  font-size: 11px;
+}
+
+/* The legacy spacing utility also forced justified text, which opened
+   rivers in narrow columns; let alignment come from the context instead. */
+.mil-mb-30 {
+  text-align: inherit;
+}
+
+/* Buttons: lift + soft teal depth, arrow disc turns toward its target */
+.mil-button {
+  position: relative;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 24px -18px rgba(20, 125, 128, 0);
+  transition: transform 520ms var(--wm-ease-out), box-shadow 520ms var(--wm-ease-out), background-color 300ms ease;
+}
+
+.mil-button svg {
+  transition: transform 620ms var(--wm-ease-out), background-color 300ms ease;
+}
+
+.mil-button:hover {
+  transform: translateY(-2px);
+  filter: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 20px 40px -18px rgba(20, 125, 128, 0.62);
+}
+
+.mil-button:hover svg {
+  transform: rotate(-45deg);
+}
+
+.mil-button:active {
+  transform: translateY(0) scale(0.985);
+  transition-duration: 140ms;
+}
+
+.mil-button.mil-arrow-down:hover {
+  transform: translateY(-2px);
+  filter: none;
+}
+
+.mil-button.mil-arrow-down:hover svg {
+  transform: rotate(90deg) translateX(3px);
+}
+
+.mil-button.mil-icon-button-sm:hover svg {
+  transform: translateX(3px);
+}
+
+.mil-button-border {
+  transition: transform 520ms var(--wm-ease-out), background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+}
+
+.mil-button-border:hover {
+  transform: translateY(-2px);
+  filter: none;
+  color: #ffffff;
+}
+
+/* Text links with arrow discs: the disc nudges instead of ballooning */
+.mil-link span {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  padding-bottom: 2px;
+  transition: background-size 520ms var(--wm-ease-out);
+}
+
+.mil-link:hover span {
+  background-size: 100% 1px;
+}
+
+.mil-link svg {
+  transition: transform 520ms var(--wm-ease-out), background-color 300ms ease;
+}
+
+.mil-link:hover svg {
+  transform: translateX(4px);
+}
+
+.mil-link.mil-down-arrow:hover svg {
+  transform: rotate(90deg) translateX(4px);
+}
+
+.mil-link.mil-icon-left:hover svg {
+  transform: rotate(180deg) translateX(4px);
+}
+
+.mil-back-to-top .mil-link span {
+  background-image: none;
+}
+
+.mil-back-to-top .mil-link:hover svg {
+  transform: translateX(4px);
+}
+
+/* Media frames share one radius and a slow, settled zoom */
+.mil-image-frame,
+.mil-blog-card .mil-cover-frame,
+.mil-team-card {
+  border-radius: var(--wm-radius);
+  isolation: isolate;
+}
+
+.mil-image-frame > img {
+  transition: transform 1200ms var(--wm-ease-out);
+}
+
+/* Blog / news cards */
+.mil-blog-card .mil-cover-frame img {
+  transition: transform 1200ms var(--wm-ease-out), filter 600ms ease;
+}
+
+.mil-blog-card h4 {
+  transition: color 360ms ease;
+}
+
+.mil-blog-card:hover .mil-cover-frame img {
+  transform: scale(1.06);
+}
+
+.mil-blog-card:hover h4 {
+  color: var(--wm-teal-deep);
+}
+
+.mil-blog-card.mil-blog-card-hori {
+  border-top-color: var(--wm-line);
+}
+
+/* Team cards: gradient scrim keeps the face visible while details rise */
+.mil-team-card img {
+  transition: transform 1100ms var(--wm-ease-out), filter 600ms ease;
+}
+
+.mil-team-card .mil-description {
+  background: linear-gradient(180deg, rgba(2, 8, 23, 0) 25%, rgba(2, 8, 23, 0.55) 55%, rgba(2, 8, 23, 0.94) 100%);
+  transition: opacity 560ms var(--wm-ease-out);
+}
+
+.mil-team-card .mil-description .mil-secrc-text {
+  transition: opacity 520ms var(--wm-ease-out), transform 620ms var(--wm-ease-out);
+}
+
+.mil-team-card:hover .mil-description .mil-secrc-text {
+  transition-delay: 80ms;
+}
+
+.mil-team-card:after {
+  height: 3px;
+  transition: width 700ms var(--wm-ease-out);
+}
+
+/* Forms: quiet baseline that lights teal on focus */
+input,
+textarea,
+select {
+  border-bottom-color: rgba(1, 9, 28, 0.16);
+  transition: border-color 300ms ease, background-color 300ms ease, box-shadow 300ms ease;
+}
+
+input:hover,
+textarea:hover,
+select:hover {
+  border-bottom-color: rgba(1, 9, 28, 0.32);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-bottom-color: var(--wm-teal);
+  box-shadow: 0 1px 0 0 var(--wm-teal);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: rgba(1, 9, 28, 0.56);
+}
+
+.mil-subscribe-form input:focus,
+.mil-subscribe-form input:focus-visible {
+  box-shadow: 0 0 0 1px var(--wm-teal), 0 12px 30px -16px rgba(43, 179, 179, 0.6);
+  outline: none;
+}
+
+/* Accordion */
+.mil-accordion-group {
+  border-bottom-color: var(--wm-line);
+}
+
+.mil-accordion-group .mil-accordion-menu .mil-symbol {
+  transition: background-color 360ms ease, color 360ms ease, transform 520ms var(--wm-ease-out);
+}
+
+.mil-accordion-group .mil-accordion-menu .mil-accordion-head {
+  transition: color 300ms ease;
+}
+
+.mil-accordion-group .mil-accordion-menu:hover .mil-symbol {
+  background-color: var(--wm-teal);
+  color: #ffffff;
+  transform: rotate(90deg);
+}
+
+.mil-accordion-group .mil-accordion-menu:hover .mil-accordion-head {
+  color: var(--wm-teal-deep);
+}
+
+/* Full-screen menu: links glide rather than jump */
+.mil-main-menu ul li a {
+  transition: color 360ms ease, padding-left 520ms var(--wm-ease-out), transform 520ms var(--wm-ease-out);
+}
+
+.mil-main-menu ul li a:before {
+  transition: transform 520ms var(--wm-ease-out), background-color 300ms ease;
+}
+
+.mil-menu-list li a {
+  transition: color 300ms ease, transform 520ms var(--wm-ease-out);
+}
+
+.mil-menu-list li a:hover {
+  transform: translateX(6px);
+}
+
+/* Footer */
+.mil-footer-menu ul li a {
+  transition: color 300ms ease, transform 620ms var(--wm-ease-out);
+}
+
+.mil-footer-menu ul li a:hover {
+  transform: translateX(8px);
+}
+
+.mil-social-icons a,
+.mil-social-icons li {
+  transition: transform 520ms var(--wm-ease-out), color 300ms ease, opacity 300ms ease;
+}
+
+.mil-social-icons a:hover {
+  transform: translateY(-2px);
+}
+
+/* Adaptive fixed header (desktop): ink logo + menu over light sections */
+@media (min-width: 1201px) {
+  .mil-frame > .mil-frame-top .mil-logo img,
+  .mil-frame > .mil-frame-top .mil-menu-btn span,
+  .mil-frame > .mil-frame-top .mil-menu-btn span:before,
+  .mil-frame > .mil-frame-top .mil-menu-btn span:after {
+    transition: filter 420ms ease, background-color 420ms ease;
+  }
+
+  .mil-frame.wm-frame-on-light > .mil-frame-top :is(.mil-logo, .mil-logo-contact, .mil-menu-btn) {
+    filter: none;
+  }
+
+  .mil-frame.wm-frame-on-light > .mil-frame-top .mil-logo img {
+    filter: brightness(0);
+  }
+
+  .mil-frame.wm-frame-on-light > .mil-frame-top .mil-menu-btn span,
+  .mil-frame.wm-frame-on-light > .mil-frame-top .mil-menu-btn span:before,
+  .mil-frame.wm-frame-on-light > .mil-frame-top .mil-menu-btn span:after {
+    background-color: var(--wm-ink);
+  }
+}
+
+/* Page-progress rail: hairline track instead of a solid block */
+.mil-progress-track {
+  width: 3px;
+  background-color: rgba(1, 9, 28, 0.08);
+}
+
+.mil-progress-track .mil-progress {
+  width: 3px;
+  background-image: linear-gradient(180deg, var(--wm-teal-soft), var(--wm-teal));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mil-button,
+  .mil-button svg,
+  .mil-link svg,
+  .mil-link span,
+  .mil-image-frame > img,
+  .mil-blog-card .mil-cover-frame img,
+  .mil-team-card img,
+  .mil-main-menu ul li a,
+  .mil-footer-menu ul li a,
+  .mil-menu-list li a {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Home services: WebGL matrix field backdrop + console-style service panel */
+.wm-matrix-section {
+  background-color: #020817;
+  isolation: isolate;
+}
+
+.wm-matrix-field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1400ms var(--wm-ease-out);
+}
+
+.wm-matrix-ready > .wm-matrix-field {
+  opacity: 1;
+}
+
+/* Hero: the matrix horizon carries the atmosphere; keep the bloom faint */
+.wm-signal-hero > .wm-matrix-field {
+  z-index: 0;
+}
+
+/* Quiet the field behind the headline column, let it bloom on the right */
+.wm-signal-hero.wm-matrix-ready::before {
+  background:
+    linear-gradient(90deg, rgba(2, 7, 19, 0.9) 0%, rgba(2, 7, 19, 0.78) 30%, rgba(2, 7, 19, 0.28) 56%, rgba(2, 7, 19, 0) 72%),
+    linear-gradient(0deg, rgba(2, 7, 19, 0.45), transparent 30%);
+}
+
+@media (max-width: 700px) {
+  .wm-signal-hero.wm-matrix-ready::before {
+    background:
+      linear-gradient(180deg, rgba(2, 7, 19, 0.2) 0%, rgba(2, 7, 19, 0.72) 45%, rgba(2, 7, 19, 0.55) 75%, rgba(2, 7, 19, 0.2) 100%);
+  }
+}
+
+.wm-signal-hero.wm-matrix-ready::after {
+  animation: none;
+  opacity: 0.35;
+}
+
+/* Calm the headline zone and settle the field into the page edges */
+.wm-matrix-section::before {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 28%, rgba(2, 8, 23, 0.7), transparent 75%),
+    linear-gradient(180deg, rgba(2, 8, 23, 0.75) 0%, rgba(2, 8, 23, 0.15) 30%, rgba(2, 8, 23, 0.1) 75%, rgba(2, 8, 23, 0.7) 100%);
+}
+
+.wm-matrix-section .container.mil-p-120-0 {
+  padding-bottom: clamp(72px, 8vw, 120px);
+}
+
+.wm-matrix-section .mil-services-grid {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(105, 223, 219, 0.16);
+  border-radius: var(--wm-radius);
+  background-color: rgba(2, 8, 23, 0.66);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  backdrop-filter: blur(12px) saturate(1.15);
+  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9);
+}
+
+.wm-matrix-section .mil-services-grid-item {
+  box-shadow: 1px 0 0 rgba(255, 255, 255, 0.07), 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.wm-matrix-section .mil-service-card-sm {
+  height: 100%;
+  padding: clamp(36px, 3.4vw, 52px) clamp(24px, 2.4vw, 34px);
+  outline: none;
+  transition: background-color 500ms var(--wm-ease-out);
+}
+
+.wm-matrix-section .mil-service-card-sm:before {
+  height: 2px;
+  background-image: linear-gradient(90deg, var(--wm-teal), var(--wm-teal-soft));
+  transition: width 700ms var(--wm-ease-out);
+}
+
+.wm-matrix-section .mil-service-card-sm h5 {
+  transition: color 360ms ease;
+}
+
+/* Descriptions are content, not a hover secret */
+.wm-matrix-section .mil-service-card-sm p {
+  opacity: 0.8;
+  transform: none;
+  transition: opacity 360ms ease;
+}
+
+.wm-matrix-section .mil-service-card-sm .mil-button {
+  transform: scale(0.82);
+  filter: none;
+  opacity: 0.75;
+  transition: transform 520ms var(--wm-ease-out), opacity 300ms ease;
+}
+
+.wm-matrix-section .mil-service-card-sm:hover,
+.wm-matrix-section .mil-service-card-sm:focus-visible {
+  outline-color: transparent;
+  background-color: rgba(43, 179, 179, 0.08);
+}
+
+.wm-matrix-section .mil-service-card-sm:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--wm-teal);
+}
+
+.wm-matrix-section .mil-service-card-sm:hover h5 {
+  color: var(--wm-teal-soft) !important;
+}
+
+.wm-matrix-section .mil-service-card-sm:hover p {
+  opacity: 1;
+}
+
+.wm-matrix-section .mil-service-card-sm:hover .mil-button {
+  transform: scale(1);
+  opacity: 1;
+}
+
+@media (max-width: 992px) {
+  .wm-matrix-section .mil-services-grid {
+    padding-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wm-matrix-field {
+    transition: none;
+  }
+}
+
+/* Small arrow buttons: the template drew a black arrow on a black disc */
+.mil-button.mil-icon-button-sm {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.mil-button.mil-icon-button-sm svg {
+  background-color: var(--wm-teal);
+}
+
+.mil-button.mil-icon-button-sm svg path {
+  fill: #ffffff;
+}
+
+.wm-matrix-section .mil-service-card-sm .mil-icon-button-sm svg {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px rgba(105, 223, 219, 0.45);
+  transition: background-color 300ms ease, box-shadow 300ms ease, transform 520ms var(--wm-ease-out);
+}
+
+.wm-matrix-section .mil-service-card-sm .mil-icon-button-sm svg path {
+  fill: var(--wm-teal-soft);
+  transition: fill 300ms ease;
+}
+
+.wm-matrix-section .mil-service-card-sm:hover .mil-icon-button-sm svg {
+  background-color: var(--wm-teal);
+  box-shadow: inset 0 0 0 1px var(--wm-teal);
+  transform: translateX(4px);
+}
+
+.wm-matrix-section .mil-service-card-sm:hover .mil-icon-button-sm svg path {
+  fill: #ffffff;
+}
+
+.wm-matrix-section .mil-services-grid {
+  background-color: rgba(2, 8, 23, 0.5);
+}
+
+@media (max-width: 767px) {
+  .wm-matrix-section .mil-services-grid {
+    background-color: rgba(2, 8, 23, 0.4);
+  }
 }

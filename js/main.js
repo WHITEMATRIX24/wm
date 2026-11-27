@@ -288,6 +288,338 @@ $(function () {
 
     initInteractiveNetworks();
 
+    /***************************
+
+    matrix fields
+    WebGL dot-matrix backdrops, one engine with two looks:
+    - "horizon" (home hero): a dot terrain to the horizon that assembles
+      from the foreground once the preloader clears, swells slowly, sends
+      signal bands toward the horizon and ripples under the pointer.
+    - "grid" (home services): a flat LED-style matrix with travelling light
+      waves, a diagonal scan line and a pointer glow.
+    Each field renders only while on screen; one still frame under
+    reduced motion; the section keeps its navy fill if WebGL is missing.
+
+    ***************************/
+    const matrixFieldCleanups = [];
+
+    const MATRIX_HORIZON_VERTEX = [
+        "attribute vec2 aGrid;",
+        "attribute float aSeed;",
+        "uniform float uTime;",
+        "uniform float uAspect;",
+        "uniform vec2 uPointer;",
+        "uniform float uPointerAmp;",
+        "uniform float uPitch;",
+        "uniform float uPixelRatio;",
+        "uniform float uSize;",
+        "uniform float uIntro;",
+        "varying vec3 vColor;",
+        "varying float vAlpha;",
+        "const float FOCAL = 1.9;",
+        "const float CAM_H = 1.15;",
+        "float terrain(vec2 p, float t) {",
+        "  float h = 0.24 * sin(p.x * 0.55 + t * 0.30) * cos(p.y * 0.42 - t * 0.21);",
+        "  h += 0.11 * sin(p.x * 1.25 - p.y * 0.85 + t * 0.52);",
+        "  h += 0.05 * sin(p.x * 2.6 + p.y * 2.05 - t * 0.78);",
+        "  return h;",
+        "}",
+        "vec3 toCamera(vec3 w) {",
+        "  vec3 p = vec3(w.x, w.y - CAM_H, w.z);",
+        "  float c = cos(uPitch);",
+        "  float s = sin(uPitch);",
+        "  return vec3(p.x, p.y * c + p.z * s, -p.y * s + p.z * c);",
+        "}",
+        "void main() {",
+        "  float z = mix(1.25, 10.0, pow(aGrid.y, 1.55));",
+        "  float x = aGrid.x * (0.9 + z * 0.7) * uAspect;",
+        "  float h = terrain(vec2(x, z), uTime) * uIntro;",
+        "  vec3 cam = toCamera(vec3(x, h, z));",
+        "  vec2 ndc = vec2(cam.x * FOCAL / uAspect, cam.y * FOCAL) / cam.z;",
+        "  float d = length((ndc - uPointer) * vec2(uAspect, 1.0));",
+        "  float influence = uPointerAmp * exp(-d * 2.8);",
+        "  h += influence * (0.16 * sin(d * 15.0 - uTime * 4.2) + 0.10);",
+        "  cam = toCamera(vec3(x, h, z));",
+        "  gl_Position = vec4(cam.x * FOCAL / uAspect, cam.y * FOCAL, 0.0, cam.z);",
+        "  float crest = smoothstep(-0.22, 0.34, h);",
+        "  float band = mod(uTime * 1.3, 15.0) - 1.5;",
+        "  float pulse = exp(-pow((z - band) * 1.4, 2.0));",
+        "  float spark = pow(0.5 + 0.5 * sin(uTime * (0.6 + aSeed * 1.4) + aSeed * 62.0), 28.0);",
+        "  float fog = 1.0 - smoothstep(4.5, 10.0, z);",
+        "  float nearFade = smoothstep(1.25, 2.2, z);",
+        "  float edge = 1.0 - smoothstep(0.78, 1.0, abs(aGrid.x));",
+        "  float reveal = smoothstep(0.0, 1.6, uIntro * 12.5 - z + 1.0);",
+        "  vec3 deep = vec3(0.07, 0.42, 0.47);",
+        "  vec3 bright = vec3(0.41, 0.87, 0.86);",
+        "  vColor = mix(deep, bright, clamp(crest * 0.75 + pulse + spark + influence * 0.6, 0.0, 1.0));",
+        "  vAlpha = 1.35 * (0.42 + 0.5 * crest + 0.9 * pulse + 0.7 * spark + 0.6 * influence) * fog * nearFade * edge * reveal;",
+        "  gl_PointSize = max(1.0, uSize * uPixelRatio * (1.0 + 0.7 * pulse + spark + influence) / cam.z);",
+        "}"
+    ].join("\n");
+
+    const MATRIX_GRID_VERTEX = [
+        "attribute vec2 aGrid;",
+        "attribute float aSeed;",
+        "uniform float uTime;",
+        "uniform float uAspect;",
+        "uniform vec2 uPointer;",
+        "uniform float uPointerAmp;",
+        "uniform float uPixelRatio;",
+        "uniform float uSize;",
+        "uniform float uIntro;",
+        "varying vec3 vColor;",
+        "varying float vAlpha;",
+        "void main() {",
+        "  vec2 ndc = aGrid * 2.0 - 1.0;",
+        "  vec2 p = vec2(ndc.x * uAspect, ndc.y);",
+        "  float w = sin(p.x * 1.6 + uTime * 0.42) * cos(p.y * 2.3 - uTime * 0.3);",
+        "  w += 0.55 * sin((p.x * 0.8 + p.y) * 3.4 - uTime * 0.75);",
+        "  float field = smoothstep(0.15, 1.3, w);",
+        "  float lane = p.x * 0.82 + p.y * 0.57;",
+        "  float reach = uAspect + 1.6;",
+        "  float sweep = mod(uTime * 0.32, 2.0 * reach) - reach;",
+        "  float scan = exp(-pow((lane - sweep) * 3.2, 2.0));",
+        "  float d = length((ndc - uPointer) * vec2(uAspect, 1.0));",
+        "  float glow = uPointerAmp * exp(-d * 3.6);",
+        "  float ring = uPointerAmp * exp(-d * 1.8) * pow(0.5 + 0.5 * sin(d * 24.0 - uTime * 5.0), 8.0);",
+        "  float spark = pow(0.5 + 0.5 * sin(uTime * (0.5 + aSeed) + aSeed * 50.0), 40.0);",
+        "  float reveal = smoothstep(0.0, 0.35, uIntro * 2.4 - length(p) / max(uAspect, 1.0));",
+        "  float energy = clamp(field * 0.8 + scan + glow + ring + spark, 0.0, 1.0);",
+        "  vColor = mix(vec3(0.07, 0.42, 0.47), vec3(0.45, 0.9, 0.88), energy);",
+        "  vAlpha = (0.16 + 0.8 * field + 0.9 * scan + 1.0 * glow + 0.6 * ring + 0.8 * spark) * reveal;",
+        "  gl_Position = vec4(ndc, 0.0, 1.0);",
+        "  gl_PointSize = uSize * uPixelRatio * (0.75 + 0.35 * field + 0.6 * glow + 0.3 * ring);",
+        "}"
+    ].join("\n");
+
+    const MATRIX_FRAGMENT = [
+        "precision mediump float;",
+        "varying vec3 vColor;",
+        "varying float vAlpha;",
+        "void main() {",
+        "  float d = length(gl_PointCoord - 0.5);",
+        "  float a = smoothstep(0.5, 0.1, d) * vAlpha;",
+        "  if (a < 0.004) discard;",
+        "  gl_FragColor = vec4(vColor * a, a);",
+        "}"
+    ].join("\n");
+
+    function createMatrixField(canvas) {
+        const mode = canvas.dataset.matrixMode === "grid" ? "grid" : "horizon";
+        const section = canvas.parentElement;
+        const gl = canvas.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: "low-power" });
+        if (!gl) {
+            section.classList.add("wm-matrix-fallback");
+            return null;
+        }
+
+        function compile(type, source) {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
+        }
+
+        const vertexShader = compile(gl.VERTEX_SHADER, mode === "grid" ? MATRIX_GRID_VERTEX : MATRIX_HORIZON_VERTEX);
+        const fragmentShader = compile(gl.FRAGMENT_SHADER, MATRIX_FRAGMENT);
+        const program = gl.createProgram();
+        if (vertexShader && fragmentShader) {
+            gl.attachShader(program, vertexShader);
+            gl.attachShader(program, fragmentShader);
+            gl.linkProgram(program);
+        }
+        if (!vertexShader || !fragmentShader || !gl.getProgramParameter(program, gl.LINK_STATUS)) {
+            section.classList.add("wm-matrix-fallback");
+            return null;
+        }
+        gl.useProgram(program);
+
+        const uniforms = {};
+        ["uTime", "uAspect", "uPointer", "uPointerAmp", "uPitch", "uPixelRatio", "uSize", "uIntro"].forEach(function (name) {
+            uniforms[name] = gl.getUniformLocation(program, name);
+        });
+        const aGrid = gl.getAttribLocation(program, "aGrid");
+        const aSeed = gl.getAttribLocation(program, "aSeed");
+        const buffer = gl.createBuffer();
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const preloader = mode === "horizon" ? document.querySelector(".mil-preloader") : null;
+        const pointer = { x: 0, y: -0.4, tx: 0, ty: -0.4, amp: 0, targetAmp: 0 };
+        let pointCount = 0;
+        let gridKey = "";
+        let width = 0;
+        let height = 0;
+        let pixelRatio = 1;
+        let pitch = 0.15;
+        let inView = false;
+        let frame = 0;
+        let lastTime = 0;
+        let elapsed = 12;
+        let introStart = 0;
+        let intro = reduceMotion ? 1 : 0;
+
+        function buildGrid() {
+            const compact = width < 768;
+            let cols;
+            let rows;
+            if (mode === "grid") {
+                const spacing = compact ? 15 : 19;
+                cols = Math.ceil(width / spacing);
+                rows = Math.ceil(height / spacing);
+            } else {
+                cols = compact ? 110 : 240;
+                rows = compact ? 72 : 110;
+            }
+            const key = cols + "x" + rows;
+            if (key === gridKey) return;
+            gridKey = key;
+            const data = new Float32Array(cols * rows * 3);
+            let k = 0;
+            for (let j = 0; j < rows; j++) {
+                for (let i = 0; i < cols; i++) {
+                    const seed = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453;
+                    data[k++] = mode === "grid" ? (i + 0.5) / cols : (i / (cols - 1)) * 2 - 1;
+                    data[k++] = mode === "grid" ? (j + 0.5) / rows : j / (rows - 1);
+                    data[k++] = seed - Math.floor(seed);
+                }
+            }
+            pointCount = cols * rows;
+            gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+            gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+            gl.enableVertexAttribArray(aGrid);
+            gl.vertexAttribPointer(aGrid, 2, gl.FLOAT, false, 12, 0);
+            gl.enableVertexAttribArray(aSeed);
+            gl.vertexAttribPointer(aSeed, 1, gl.FLOAT, false, 12, 8);
+        }
+
+        function resize() {
+            const bounds = section.getBoundingClientRect();
+            width = Math.max(1, bounds.width);
+            height = Math.max(1, bounds.height);
+            pixelRatio = Math.min(window.devicePixelRatio || 1, 1.75);
+            canvas.width = Math.round(width * pixelRatio);
+            canvas.height = Math.round(height * pixelRatio);
+            gl.viewport(0, 0, canvas.width, canvas.height);
+            buildGrid();
+        }
+
+        function updatePitch() {
+            if (mode !== "horizon") return;
+            const bounds = section.getBoundingClientRect();
+            const viewport = window.innerHeight || 1;
+            const progress = Math.min(1, Math.max(0, (viewport - bounds.top) / (viewport + bounds.height)));
+            pitch = 0.15 + (progress - 0.5) * 0.12;
+        }
+
+        function draw() {
+            gl.clearColor(0, 0, 0, 0);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.ONE, gl.ONE);
+            gl.uniform1f(uniforms.uTime, elapsed);
+            gl.uniform1f(uniforms.uAspect, width / height);
+            gl.uniform2f(uniforms.uPointer, pointer.x, pointer.y);
+            gl.uniform1f(uniforms.uPointerAmp, pointer.amp);
+            gl.uniform1f(uniforms.uPitch, pitch);
+            gl.uniform1f(uniforms.uPixelRatio, pixelRatio);
+            gl.uniform1f(uniforms.uIntro, intro);
+            gl.uniform1f(uniforms.uSize, mode === "grid" ? (width < 768 ? 2.8 : 3.3) : (width < 768 ? 4.4 : 5.6));
+            gl.drawArrays(gl.POINTS, 0, pointCount);
+        }
+
+        function preloaderCovering() {
+            if (!preloader || preloader.classList.contains("mil-hidden")) return false;
+            return parseFloat(getComputedStyle(preloader).opacity) > 0.35;
+        }
+
+        function tick(now) {
+            frame = 0;
+            if (!inView || document.hidden) return;
+            const delta = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
+            lastTime = now;
+            elapsed += delta;
+            if (intro < 1) {
+                if (!introStart && !preloaderCovering()) introStart = now;
+                if (introStart) {
+                    const progress = Math.min(1, (now - introStart) / 2600);
+                    intro = 1 - Math.pow(1 - progress, 3);
+                }
+            }
+            const ease = 1 - Math.pow(0.001, delta);
+            pointer.x += (pointer.tx - pointer.x) * ease;
+            pointer.y += (pointer.ty - pointer.y) * ease;
+            pointer.amp += (pointer.targetAmp - pointer.amp) * (1 - Math.pow(0.02, delta));
+            updatePitch();
+            draw();
+            frame = requestAnimationFrame(tick);
+        }
+
+        function start() {
+            if (reduceMotion) {
+                updatePitch();
+                draw();
+                return;
+            }
+            if (!frame && inView && !document.hidden) {
+                lastTime = 0;
+                frame = requestAnimationFrame(tick);
+            }
+        }
+
+        function onPointerMove(event) {
+            const bounds = section.getBoundingClientRect();
+            pointer.tx = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
+            pointer.ty = -(((event.clientY - bounds.top) / bounds.height) * 2 - 1);
+            pointer.targetAmp = 1;
+        }
+
+        function onPointerLeave() {
+            pointer.targetAmp = 0;
+        }
+
+        function onResize() {
+            resize();
+            if (reduceMotion || !frame) draw();
+        }
+
+        resize();
+        section.classList.add("wm-matrix-ready");
+
+        const observer = new IntersectionObserver(function (entries) {
+            inView = entries[0].isIntersecting;
+            if (inView) start();
+        }, { rootMargin: "120px 0px" });
+        observer.observe(section);
+
+        if (!reduceMotion) {
+            section.addEventListener("pointermove", onPointerMove, { passive: true });
+            section.addEventListener("pointerleave", onPointerLeave);
+        }
+        window.addEventListener("resize", onResize);
+        document.addEventListener("visibilitychange", start);
+
+        return function () {
+            if (frame) cancelAnimationFrame(frame);
+            frame = 0;
+            observer.disconnect();
+            section.removeEventListener("pointermove", onPointerMove);
+            section.removeEventListener("pointerleave", onPointerLeave);
+            window.removeEventListener("resize", onResize);
+            document.removeEventListener("visibilitychange", start);
+            const lose = gl.getExtension("WEBGL_lose_context");
+            if (lose) lose.loseContext();
+        };
+    }
+
+    function initMatrixFields() {
+        while (matrixFieldCleanups.length) matrixFieldCleanups.pop()();
+        document.querySelectorAll("canvas.wm-matrix-field").forEach(function (canvas) {
+            const cleanup = createMatrixField(canvas);
+            if (cleanup) matrixFieldCleanups.push(cleanup);
+        });
+    }
+
+    initMatrixFields();
+
     let motionStoryTimeline = null;
 
     function initMotionStory() {
@@ -330,6 +662,153 @@ $(function () {
         });
 
         motionStoryTimeline.to(steps, { autoAlpha: 1, y: 0, duration: 0.32, stagger: 0.19, ease: "power2.out" }, 0.04);
+    }
+
+    /***************************
+
+    reveal motion (site-wide)
+    Eased, staggered, play-once reveals. Re-run after every swup page swap.
+
+    ***************************/
+    /***************************
+
+    adaptive frame
+    The fixed logo/menu and back-to-top read the surface behind them and
+    switch ink so they stay legible over light and dark sections alike.
+
+    ***************************/
+    const wmFrameSkip = ".mil-frame, .mil-menu-frame, .mil-progress-track, .mil-preloader, .mil-curtain, #chatbot-container";
+
+    function wmSurfaceIsDark(x, y) {
+        const stack = document.elementsFromPoint(x, y);
+        const hit = stack.find(function (el) { return !el.closest(wmFrameSkip); });
+        let node = hit;
+        while (node && node !== document.documentElement) {
+            if (node.tagName === "IMG" || node.tagName === "VIDEO") return true;
+            const match = getComputedStyle(node).backgroundColor.match(/rgba?\(([^)]+)\)/);
+            if (match) {
+                const c = match[1].split(",").map(parseFloat);
+                if (c.length < 4 || c[3] > 0.5) return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) < 140;
+            }
+            node = node.parentElement;
+        }
+        return false;
+    }
+
+    let wmFrameQueued = false;
+
+    function updateAdaptiveFrame() {
+        wmFrameQueued = false;
+        const frame = document.querySelector(".mil-frame");
+        if (!frame || !window.matchMedia("(min-width: 1201px)").matches) return;
+        const logo = frame.querySelector(".mil-frame-top .mil-logo, .mil-frame-top .mil-logo-contact");
+        const btt = frame.querySelector(".mil-back-to-top .mil-link");
+        if (logo) {
+            const r = logo.getBoundingClientRect();
+            frame.classList.toggle("wm-frame-on-light", !wmSurfaceIsDark(r.left + r.width / 2, r.top + r.height / 2));
+        }
+        if (btt) {
+            const r = btt.getBoundingClientRect();
+            frame.classList.toggle("wm-frame-on-dark", wmSurfaceIsDark(r.left + r.width / 2, r.top + r.height / 2));
+        }
+    }
+
+    function queueAdaptiveFrame() {
+        if (wmFrameQueued) return;
+        wmFrameQueued = true;
+        requestAnimationFrame(updateAdaptiveFrame);
+    }
+
+    window.addEventListener("scroll", queueAdaptiveFrame, { passive: true });
+    window.addEventListener("resize", queueAdaptiveFrame);
+    window.addEventListener("load", queueAdaptiveFrame);
+    document.addEventListener("wm:page-context-change", function () { setTimeout(queueAdaptiveFrame, 60); });
+
+    let revealTriggers = [];
+
+    function initRevealMotion() {
+        revealTriggers.forEach(function (trigger) { trigger.kill(); });
+        revealTriggers = [];
+        queueAdaptiveFrame();
+
+        const items = gsap.utils.toArray(".mil-up");
+        const centre = document.querySelector(".wm-centre");
+        const cards = gsap.utils.toArray(".business_section_card");
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            gsap.set(items.concat(cards), { clearProps: "opacity,visibility,transform" });
+            return;
+        }
+
+        // Anything already scrolled past (e.g. restored scroll position) stays visible.
+        const passed = items.filter(function (el) { return el.getBoundingClientRect().bottom < 0; });
+        const pending = items.filter(function (el) { return passed.indexOf(el) === -1; });
+        gsap.set(passed, { autoAlpha: 1, y: 0 });
+        gsap.set(pending, { autoAlpha: 0, y: 44 });
+
+        revealTriggers = revealTriggers.concat(ScrollTrigger.batch(pending, {
+            start: "top 92%",
+            once: true,
+            interval: 0.1,
+            batchMax: 6,
+            onEnter: function (batch) {
+                gsap.to(batch, {
+                    autoAlpha: 1,
+                    y: 0,
+                    scale: 1,
+                    duration: 1.15,
+                    ease: "expo.out",
+                    stagger: 0.09,
+                    overwrite: "auto"
+                });
+            }
+        }));
+
+        // WMAIIC band: seams draw in, wordmark wipes on, copy and CTA follow.
+        if (centre) {
+            const q = gsap.utils.selector(centre);
+            const seams = q(".wm-centre-bar, .wm-centre-partners");
+            const mark = q(".wm-centre-mark");
+            const lines = q(".wm-centre-feature h2, .wm-centre-details p");
+            const action = q(".wm-centre-action");
+            const strip = q(".wm-pls-label, .wm-pls-window");
+
+            gsap.set(seams, { "--wmc-seam": 0 });
+            gsap.set(mark, { clipPath: "inset(0 100% 0 0)" });
+            gsap.set(lines, { autoAlpha: 0, y: 28 });
+            gsap.set(action, { autoAlpha: 0, y: 18, scale: 0.96 });
+            gsap.set(strip, { autoAlpha: 0, y: 14 });
+
+            const centreTl = gsap.timeline({
+                defaults: { ease: "expo.out", duration: 1.2 },
+                scrollTrigger: { trigger: centre, start: "top 80%", once: true }
+            });
+
+            centreTl
+                .to(seams, { "--wmc-seam": 1, duration: 1.6, ease: "power3.inOut", stagger: 0.25 }, 0)
+                .to(mark, { clipPath: "inset(0 0% 0 0)", duration: 1.3, ease: "power4.inOut", clearProps: "clipPath" }, 0.15)
+                .to(lines, { autoAlpha: 1, y: 0, stagger: 0.12 }, 0.45)
+                .to(action, { autoAlpha: 1, y: 0, scale: 1, clearProps: "transform" }, 0.7)
+                .to(strip, { autoAlpha: 1, y: 0, stagger: 0.1 }, 0.85);
+
+            revealTriggers.push(centreTl.scrollTrigger);
+        }
+
+        // Product cards rise in sequence while their photos settle from a slight zoom.
+        if (cards.length) {
+            const photos = cards.map(function (card) { return card.querySelector("img"); }).filter(Boolean);
+            gsap.set(cards, { autoAlpha: 0, y: 64 });
+            gsap.set(photos, { scale: 1.16 });
+
+            revealTriggers.push(ScrollTrigger.create({
+                trigger: cards[0].parentElement,
+                start: "top 85%",
+                once: true,
+                onEnter: function () {
+                    gsap.to(cards, { autoAlpha: 1, y: 0, duration: 1.2, ease: "expo.out", stagger: 0.1, clearProps: "opacity,visibility,transform" });
+                    gsap.to(photos, { scale: 1, duration: 1.8, ease: "expo.out", stagger: 0.1, clearProps: "transform" });
+                }
+            }));
+        }
     }
 
     /***************************
@@ -719,26 +1198,7 @@ $(function () {
 
     ***************************/
 
-    const appearance = document.querySelectorAll(".mil-up");
-
-    appearance.forEach((section) => {
-        gsap.fromTo(section, {
-            opacity: 0,
-            y: 40,
-            scale: .98,
-            ease: 'sine',
-
-        }, {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            duration: .4,
-            scrollTrigger: {
-                trigger: section,
-                toggleActions: 'play none none reverse',
-            }
-        });
-    });
+    initRevealMotion();
 
     const scaleImage = document.querySelectorAll(".mil-scale");
 
@@ -753,7 +1213,7 @@ $(function () {
             scale: value2,
             scrollTrigger: {
                 trigger: section,
-                scrub: true,
+                scrub: 0.8,
                 toggleActions: 'play none none reverse',
             }
         });
@@ -774,7 +1234,7 @@ $(function () {
                 y: value2,
                 scrollTrigger: {
                     trigger: section,
-                    scrub: true,
+                    scrub: 0.8,
                     toggleActions: 'play none none reverse',
                 }
             });
@@ -793,7 +1253,7 @@ $(function () {
             rotate: value,
             scrollTrigger: {
                 trigger: section,
-                scrub: true,
+                scrub: 0.8,
                 toggleActions: 'play none none reverse',
             }
         });
@@ -937,6 +1397,7 @@ $(function () {
     document.addEventListener("swup:contentReplaced", function () {
 
         initInteractiveNetworks();
+        initMatrixFields();
         initMotionStory();
         document.dispatchEvent(new Event("wm:page-context-change"));
 
@@ -1164,26 +1625,7 @@ $(function () {
 
         ***************************/
 
-        const appearance = document.querySelectorAll(".mil-up");
-
-        appearance.forEach((section) => {
-            gsap.fromTo(section, {
-                opacity: 0,
-                y: 40,
-                scale: .98,
-                ease: 'sine',
-
-            }, {
-                y: 0,
-                opacity: 1,
-                scale: 1,
-                duration: .4,
-                scrollTrigger: {
-                    trigger: section,
-                    toggleActions: 'play none none reverse',
-                }
-            });
-        });
+        initRevealMotion();
 
         const scaleImage = document.querySelectorAll(".mil-scale");
 
@@ -1198,7 +1640,7 @@ $(function () {
                 scale: value2,
                 scrollTrigger: {
                     trigger: section,
-                    scrub: true,
+                    scrub: 0.8,
                     toggleActions: 'play none none reverse',
                 }
             });
@@ -1219,7 +1661,7 @@ $(function () {
                     y: value2,
                     scrollTrigger: {
                         trigger: section,
-                        scrub: true,
+                        scrub: 0.8,
                         toggleActions: 'play none none reverse',
                     }
                 });
@@ -1238,7 +1680,7 @@ $(function () {
                 rotate: value,
                 scrollTrigger: {
                     trigger: section,
-                    scrub: true,
+                    scrub: 0.8,
                     toggleActions: 'play none none reverse',
                 }
             });

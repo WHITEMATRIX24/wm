@@ -100,7 +100,7 @@ Key Information about White Matrix:
   - VoIP Services & Telecommunication Solutions
   - IT Consulting & Project Management
 - Products:
-  - Matrix ERP Suite (Enterprise Resource Planning)
+  - DocMatrix (dental clinic appointments, patient records, treatment plans and billing)
   - FleetManager (Fleet and logistics management)
   - EduPulse (Education & student management system)
 - Key Leadership & Team:
@@ -117,7 +117,7 @@ Key Information about White Matrix:
   - Human Resources: Anukrishna K A , Swathi Parmeswaran
 - Important Links on the website:
   - Services: services.html, software.html, ai.html, voip.html
-  - Products: matrixErpSuite.html, fleetManager.html, eduPulse.html
+  - Products: https://www.docmatrix.co.in, fleetManager.html, eduPulse.html
   - Team: team.html
   - Careers: careers.html
   - Internships: Internship.html
@@ -188,14 +188,14 @@ const CHATBOT_PAGE_CONTEXTS = {
             { label: 'Plan a rollout', question: 'What is involved in a VoIP rollout?' },
         ],
     },
-    matrixerpsuite: {
-        title: 'Matrix ERP Suite',
-        summary: 'This page describes Matrix ERP Suite, a configurable ERP platform for connected business workflows.',
-        welcome: 'Exploring Matrix ERP Suite?',
+    docmatrix: {
+        title: 'DocMatrix',
+        summary: 'This page describes DocMatrix, a dental clinic platform for appointments, patient records, treatment plans, prescriptions and billing.',
+        welcome: 'Exploring DocMatrix?',
         prompts: [
-            { label: 'ERP workflows', question: 'What workflows can Matrix ERP Suite manage?' },
-            { label: 'Fit my business', question: 'How can Matrix ERP fit our existing processes?' },
-            { label: 'Request a conversation', question: 'How can I discuss an ERP demo or requirements?' },
+            { label: 'Clinic appointments', question: 'How does DocMatrix help reception manage appointments?' },
+            { label: 'Treatment plans', question: 'How can our clinic use DocMatrix for treatment planning?' },
+            { label: 'Request a conversation', question: 'How can I discuss a DocMatrix demo or requirements?' },
         ],
     },
     fleetmanager: {

@@ -41,7 +41,7 @@ Key Information about White Matrix:
   - VoIP Services & Telecommunication Solutions
   - IT Consulting & Project Management
 - Products:
-  - Matrix ERP Suite (Enterprise Resource Planning)
+  - DocMatrix (dental clinic appointments, patient records, treatment plans and billing)
   - FleetManager (Fleet and logistics management)
   - EduPulse (Education & student management system)
 - Key Leadership & Team:
@@ -57,7 +57,7 @@ Key Information about White Matrix:
   - Business Analysts: Meril Mathew, Nasreena Hassan.
 - Important Links on the website:
   - Services: services.html, software.html, ai.html, voip.html
-  - Products: matrixErpSuite.html, fleetManager.html, eduPulse.html
+  - Products: https://www.docmatrix.co.in, fleetManager.html, eduPulse.html
   - Team: team.html
   - Careers: careers.html
   - Internships: Internship.html
@@ -94,9 +94,9 @@ const CHATBOT_PAGE_CONTEXTS = {
     title: 'VoIP and communication solutions',
     summary: 'This page covers White Matrix VoIP, telephony, and call-centre solutions.'
   },
-  matrixerpsuite: {
-    title: 'Matrix ERP Suite',
-    summary: 'This page describes Matrix ERP Suite, a configurable enterprise resource planning platform for connected business workflows.'
+  docmatrix: {
+    title: 'DocMatrix',
+    summary: 'This page describes DocMatrix, a dental clinic platform for appointments, patient records, treatment plans, prescriptions and billing.'
   },
   fleetmanager: {
     title: 'FleetManager',
